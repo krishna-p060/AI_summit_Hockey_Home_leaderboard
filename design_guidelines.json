@@ -1,0 +1,133 @@
+{
+  "project_name": "Hockey Home AI Summit Leaderboard",
+  "theme": "dark",
+  "design_philosophy": {
+    "archetype": "Electric & Neon",
+    "core_principles": [
+      "High Contrast & Legibility",
+      "Gaming/Esports Aesthetics (Cyberpunk/Tech)",
+      "Motion & Feedback",
+      "Data Density with Breathing Room"
+    ]
+  },
+  "typography": {
+    "font_family": {
+      "headings": "'Unbounded', 'Rajdhani', sans-serif",
+      "body": "'Inter', sans-serif",
+      "data": "'JetBrains Mono', monospace"
+    },
+    "scale": {
+      "h1": "text-4xl md:text-6xl font-black tracking-tighter uppercase",
+      "h2": "text-2xl md:text-3xl font-bold tracking-tight",
+      "body": "text-base leading-relaxed text-muted-foreground",
+      "label": "text-xs font-mono uppercase tracking-widest text-muted-foreground"
+    },
+    "imports": [
+      "@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Rajdhani:wght@500;700&family=Unbounded:wght@400;700;900&display=swap');"
+    ]
+  },
+  "colors": {
+    "palette": {
+      "background": "#050505",
+      "card_bg": "#0A0A0A",
+      "primary": "#00F0FF",
+      "primary_hover": "#00C2CC",
+      "secondary": "#7000FF",
+      "accent": "#39FF14",
+      "text_primary": "#EDEDED",
+      "text_secondary": "#A1A1AA",
+      "border": "#27272A",
+      "error": "#FF3B30",
+      "success": "#39FF14"
+    },
+    "gradients": {
+      "glow_cyan": "radial-gradient(circle at center, rgba(0, 240, 255, 0.15) 0%, transparent 70%)",
+      "card_surface": "linear-gradient(180deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0) 100%)"
+    }
+  },
+  "layout_structure": {
+    "type": "Dashboard / Split View",
+    "grid_strategy": "grid-cols-1 lg:grid-cols-12 gap-8",
+    "sections": {
+      "header": "col-span-full h-20 flex items-center justify-between sticky top-0 z-50 bg-background/80 backdrop-blur-md border-b border-white/10 px-6",
+      "main_content": "col-span-full container mx-auto py-8",
+      "leaderboard_panel": "col-span-full lg:col-span-8 order-2 lg:order-1",
+      "form_panel": "col-span-full lg:col-span-4 order-1 lg:order-2 sticky top-24 h-fit"
+    }
+  },
+  "components": {
+    "ui_library": "shadcn/ui",
+    "customizations": {
+      "Button": {
+        "variants": {
+          "default": "bg-primary text-black font-bold hover:bg-primary_hover hover:scale-105 transition-all duration-200 shadow-[0_0_20px_rgba(0,240,255,0.3)] rounded-none skew-x-[-10deg]",
+          "outline": "border-white/20 hover:bg-white/10 text-white rounded-none",
+          "ghost": "hover:bg-white/5 text-muted-foreground hover:text-white",
+          "destructive": "bg-red-500/10 text-red-500 border border-red-500/50 hover:bg-red-500/20"
+        }
+      },
+      "Card": {
+        "style": "bg-card_bg border border-white/10 shadow-2xl backdrop-blur-sm relative overflow-hidden"
+      },
+      "Input": {
+        "style": "bg-black/50 border-white/10 focus:border-primary focus:ring-1 focus:ring-primary/50 h-12 text-lg font-mono placeholder:text-white/20 transition-all duration-300"
+      },
+      "Table": {
+        "style": "w-full text-left border-collapse",
+        "row_style": "border-b border-white/5 hover:bg-white/5 transition-colors group",
+        "rank_cell": "font-black text-xl italic w-16 text-center"
+      },
+      "Badge": {
+        "style": "rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider border"
+      }
+    }
+  },
+  "assets": {
+    "logo_url": "https://customer-assets.emergentagent.com/job_game-scores-tracker/artifacts/cv6sy2ic_Group%2068.svg",
+    "background_texture": "https://images.unsplash.com/photo-1736325263301-488931888151?crop=entropy&cs=srgb&fm=jpg&q=85",
+    "icons": "Lucide React"
+  },
+  "features": {
+    "add_player_form": {
+      "fields": [
+        { "name": "name", "type": "text", "placeholder": "Player Name" },
+        { "name": "score", "type": "number", "placeholder": "0000", "validation": "Whole numbers only" },
+        { "name": "email", "type": "email", "placeholder": "player@email.com" },
+        { "name": "phone", "type": "tel", "placeholder": "+1 234 567 890" },
+        { "name": "consent", "type": "checkbox", "label": "Allow us to contact you over WhatsApp and mail" }
+      ],
+      "rules": "Submit button disabled until all fields valid AND consent checked."
+    },
+    "leaderboard": {
+      "columns": ["Rank", "Player", "Score"],
+      "sorting": "Score Descending (Automatic)",
+      "highlight_top_3": true
+    },
+    "export": {
+      "format": "Excel (.xlsx)",
+      "trigger": "Button in Header"
+    },
+    "reset": {
+      "trigger": "Button (Red/Danger)",
+      "confirmation": "Dialog/Modal required"
+    }
+  },
+  "instructions_to_main_agent": [
+    "1. SETUP: Ensure 'Unbounded' and 'JetBrains Mono' fonts are imported in index.css.",
+    "2. THEME: Force dark mode. Set body background to #050505.",
+    "3. LAYOUT: Create a responsive layout. Mobile: Form on top, Leaderboard below. Desktop: Leaderboard Left (Main), Form Right (Sidebar).",
+    "4. FORM: Implement robust validation using 'zod' and 'react-hook-form'. The 'ADD SCORE' button must be visually disabled (opacity-50) until valid.",
+    "5. VISUALS: Use the provided background texture with a low opacity overlay (opacity-10) to add depth without noise.",
+    "6. RANKING: Rank 1 gets Gold text/border (#FFD700). Rank 2 Silver (#C0C0C0). Rank 3 Bronze (#CD7F32).",
+    "7. DATA: Use data-testid on all inputs and buttons (e.g., 'input-player-name', 'btn-submit-score').",
+    "8. ANIMATION: Use 'framer-motion' (if available) or tailwind 'transition-all' for list entrance animations.",
+    "9. CONSENT: The checkbox is CRITICAL. It must be a required field.",
+    "10. LOGO: Display the provided SVG logo in the header with height 40px."
+  ],
+  "universal_guidelines": [
+    "Use 'sonner' for all notifications (success/error).",
+    "Do not use generic gradients. Use sharp, high-contrast borders.",
+    "Ensure 44px min touch target for mobile.",
+    "Add 'aria-label' to all icon-only buttons."
+  ]
+}
