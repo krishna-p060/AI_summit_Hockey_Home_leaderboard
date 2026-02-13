@@ -1,4 +1,5 @@
 from fastapi import FastAPI, APIRouter
+from fastapi.responses import StreamingResponse
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -9,7 +10,8 @@ from pydantic import BaseModel, Field, ConfigDict
 from typing import List
 import uuid
 from datetime import datetime, timezone
-
+import io
+from openpyxl import Workbook
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -19,54 +21,95 @@ mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
-# Create the main app without a prefix
 app = FastAPI()
-
-# Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
 
 
-# Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
-    
+# Models
+class PlayerCreate(BaseModel):
+    name: str
+    score: int
+    email: str
+    phone: str
+    consent: bool
+
+
+class Player(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    name: str
+    score: int
+    email: str
+    phone: str
+    consent: bool
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
 
-# Add your routes to the router instead of directly to app
 @api_router.get("/")
 async def root():
-    return {"message": "Hello World"}
+    return {"message": "Hockey Home AI Summit Leaderboard API"}
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
-    
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
-    
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
-    
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
-    
-    return status_checks
+@api_router.post("/players", response_model=Player)
+async def add_player(input_data: PlayerCreate):
+    player = Player(**input_data.model_dump())
+    doc = player.model_dump()
+    await db.players.insert_one(doc)
+    return player
 
-# Include the router in the main app
+
+@api_router.get("/players", response_model=List[Player])
+async def get_players():
+    players = await db.players.find({}, {"_id": 0}).sort("score", -1).to_list(10000)
+    return players
+
+
+@api_router.delete("/players")
+async def reset_players():
+    result = await db.players.delete_many({})
+    return {"deleted_count": result.deleted_count}
+
+
+@api_router.get("/players/export")
+async def export_players():
+    players = await db.players.find({}, {"_id": 0}).sort("score", -1).to_list(10000)
+
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Leaderboard"
+
+    # Header row
+    headers = ["Rank", "Name", "Score", "Email", "Phone", "Consent"]
+    for col, header in enumerate(headers, 1):
+        cell = ws.cell(row=1, column=col, value=header)
+        cell.font = cell.font.copy(bold=True)
+
+    # Data rows
+    for rank, player in enumerate(players, 1):
+        ws.cell(row=rank + 1, column=1, value=rank)
+        ws.cell(row=rank + 1, column=2, value=player.get("name", ""))
+        ws.cell(row=rank + 1, column=3, value=player.get("score", 0))
+        ws.cell(row=rank + 1, column=4, value=player.get("email", ""))
+        ws.cell(row=rank + 1, column=5, value=player.get("phone", ""))
+        ws.cell(row=rank + 1, column=6, value="Yes" if player.get("consent") else "No")
+
+    # Auto-width columns
+    for col in ws.columns:
+        max_len = max(len(str(cell.value or "")) for cell in col)
+        ws.column_dimensions[col[0].column_letter].width = max_len + 4
+
+    buffer = io.BytesIO()
+    wb.save(buffer)
+    buffer.seek(0)
+
+    return StreamingResponse(
+        buffer,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": "attachment; filename=leaderboard.xlsx"},
+    )
+
+
 app.include_router(api_router)
 
 app.add_middleware(
@@ -77,12 +120,12 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Configure logging
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
 )
 logger = logging.getLogger(__name__)
+
 
 @app.on_event("shutdown")
 async def shutdown_db_client():
