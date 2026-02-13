@@ -61,7 +61,7 @@ async def add_player(input_data: PlayerCreate):
 
 @api_router.get("/players", response_model=List[Player])
 async def get_players():
-    players = await db.players.find({}, {"_id": 0}).sort("score", -1).to_list(10000)
+    players = await db.players.find({}, {"_id": 0}).sort("score", -1).to_list(500)
     return players
 
 
