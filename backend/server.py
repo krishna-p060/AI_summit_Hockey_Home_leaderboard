@@ -73,7 +73,7 @@ async def reset_players():
 
 @api_router.get("/players/export")
 async def export_players():
-    players = await db.players.find({}, {"_id": 0}).sort("score", -1).to_list(10000)
+    players = await db.players.find({}, {"_id": 0}).sort("score", -1).to_list(500)
 
     wb = Workbook()
     ws = wb.active
