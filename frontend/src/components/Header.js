@@ -1,8 +1,7 @@
 import { Download, RotateCcw, Trophy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-const LOGO_URL =
-  "https://customer-assets.emergentagent.com/job_game-scores-tracker/artifacts/cv6sy2ic_Group%2068.svg";
+const LOGO_URL = process.env.REACT_APP_LOGO_URL || "/logo.svg";
 
 export default function Header({ onExport, onResetClick, playerCount }) {
   return (
