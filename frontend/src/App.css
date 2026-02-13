@@ -1,34 +1,102 @@
-.App-logo {
-    height: 40vmin;
+/* Custom styles for leaderboard app */
+
+.font-heading {
+    font-family: 'Unbounded', sans-serif;
+}
+
+.font-data {
+    font-family: 'JetBrains Mono', monospace;
+}
+
+.font-body {
+    font-family: 'Rajdhani', sans-serif;
+}
+
+/* Glow effects */
+.glow-cyan {
+    box-shadow: 0 0 20px rgba(0, 240, 255, 0.15), 0 0 40px rgba(0, 240, 255, 0.05);
+}
+
+.glow-cyan-strong {
+    box-shadow: 0 0 30px rgba(0, 240, 255, 0.3), 0 0 60px rgba(0, 240, 255, 0.1);
+}
+
+.glow-gold {
+    box-shadow: 0 0 20px rgba(255, 215, 0, 0.2);
+}
+
+.glow-silver {
+    box-shadow: 0 0 20px rgba(192, 192, 192, 0.15);
+}
+
+.glow-bronze {
+    box-shadow: 0 0 20px rgba(205, 127, 50, 0.15);
+}
+
+/* Rank badge styles */
+.rank-gold {
+    color: #FFD700;
+    border-color: #FFD700;
+    text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+}
+
+.rank-silver {
+    color: #C0C0C0;
+    border-color: #C0C0C0;
+    text-shadow: 0 0 10px rgba(192, 192, 192, 0.4);
+}
+
+.rank-bronze {
+    color: #CD7F32;
+    border-color: #CD7F32;
+    text-shadow: 0 0 10px rgba(205, 127, 50, 0.4);
+}
+
+/* Background grain texture */
+.bg-grain {
+    position: relative;
+}
+.bg-grain::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.03;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
     pointer-events: none;
+    z-index: 0;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-    .App-logo {
-        animation: App-logo-spin infinite 20s linear;
-    }
-}
-
-.App-header {
-    background-color: #0f0f10;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    font-size: calc(10px + 2vmin);
-    color: white;
-}
-
-.App-link {
-    color: #61dafb;
-}
-
-@keyframes App-logo-spin {
+/* Animate entrance */
+@keyframes slideUp {
     from {
-        transform: rotate(0deg);
+        opacity: 0;
+        transform: translateY(12px);
     }
     to {
-        transform: rotate(360deg);
+        opacity: 1;
+        transform: translateY(0);
     }
+}
+
+.animate-slide-up {
+    animation: slideUp 0.4s ease-out forwards;
+}
+
+/* Staggered row animations */
+.leaderboard-row {
+    animation: slideUp 0.3s ease-out forwards;
+    opacity: 0;
+}
+
+/* Pulsing border for top rank */
+@keyframes pulse-border {
+    0%, 100% { border-color: rgba(0, 240, 255, 0.3); }
+    50% { border-color: rgba(0, 240, 255, 0.7); }
+}
+
+.pulse-border-cyan {
+    animation: pulse-border 2s ease-in-out infinite;
 }
